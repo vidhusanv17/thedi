@@ -82,7 +82,7 @@ function timeline(S) {
     + (n.kind ? '<button class="primary next" data-act="next">▶ ' + esc(n.label) + "</button>" : '<div class="waiting">' + esc(n.label) + "</div>")
     + (S.tablet ? tablet(S) : "")
     + c.tasks.filter(t => t.open && t.for === "VOLUNTEER").map(t => '<div class="task">Para-legal volunteer: ' + esc(t.text) + "</div>").join("")
-    + '<ol class="steps">' + STEPS.map((s, i) => '<li class="' + (done[i] ? "done" : i === cur ? "now" : "") + '"><span class="n">' + i + "</span><b>" + esc(s[0]) + '</b><span class="who">' + esc(s[1]) + "</span></li>").join("") + "</ol>"
+    + '<ol class="steps">' + STEPS.map((s, i) => '<li class="' + (done[i] ? "done" : i === cur && (c.status === "ACTIVE" || c.status === "DISPUTE") ? "now" : "") + '"><span class="n">' + i + "</span><b>" + esc(s[0]) + '</b><span class="who">' + esc(s[1]) + "</span></li>").join("") + "</ol>"
     + "<h3>Clocks set by the Scheme</h3><ul class=\"clocks\">" + deadlines(c).map(d => "<li><span>" + esc(d.what) + " (" + esc(d.who) + ')</span><span class="' + (d.late ? "late" : "") + '">'
       + (d.done != null ? "done on day " + d.done : "day " + Math.max(0, c.day - d.start) + " of " + (d.due - d.start)) + (d.late ? ", late" : "") + "</span></li>").join("") + "</ul>"
     + "<h3>Record of every action</h3><ul class=\"log\">" + [...c.audit].reverse().map(a => '<li class="' + (a.action === "Refused" ? "refused" : "") + '"><span class="meta">Day ' + a.day + " · " + esc(a.actor) + "</span><b>" + esc(a.action) + ".</b> " + esc(a.detail) + "</li>").join("") + "</ul>"
@@ -93,7 +93,7 @@ function fileCard(c) {
   const f = c.file, split = c.claimants.length > 1 && !c.rightful;
   const row = (ok, field, value, source) => '<div class="row ' + (ok ? "" : "bad") + '"><span class="mark">' + (ok ? "✓" : "!") + "</span><span>" + esc(field) + '<span class="v">' + esc(value) + '</span></span><span class="chip">' + esc(source) + "</span></div>";
   return '<div class="file"><div class="filehead"><span>' + esc(c.code) + " · " + (c.rec.accident.outcome === "death" ? "Death" : "Grievous hurt") + " · vehicle not identified · " + inr(f.amount) + "</span>"
-    + (c.marks.far != null ? '<span class="chip">Day ' + (c.day - c.marks.far) + " of 30</span>" : "") + "</div>"
+    + (c.marks.far != null ? '<span class="chip">' + (c.marks.formII != null ? "Form II on day " + (c.marks.formII - c.marks.far) : "Day " + (c.day - c.marks.far)) + " of 30</span>" : "") + "</div>"
     + f.rows.map(r => row(r.ok, r.field, r.value, r.source)).join("")
     + row(true, "Form I and Form IV", "Form I " + f.formI + ". Form IV " + f.formIV + ".", "Agent draft")
     + row(!split, split ? "Claimant: two people claim" : "Claimant", c.claimants.map(x => x.name + " (" + x.relation + ")").join("; ") + (c.rightful ? ". Decided by the RDO: " + claimantName(c) : ""), "Statements") + "</div>";
