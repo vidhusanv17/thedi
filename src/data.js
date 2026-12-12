@@ -46,7 +46,7 @@ export const CASE_OD = {
   },
 };
 
-export const CASES = { tn: CASE, od: CASE_OD };
+export const CASES = { od: CASE_OD, tn: CASE };   // in the order of the buttons; the page opens on the first
 
 // What is read out before any record is pulled, and why each item is needed.
 export const CONSENT_ITEMS = [

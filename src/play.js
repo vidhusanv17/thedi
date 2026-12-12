@@ -7,7 +7,7 @@ import { line } from "./script.js";
 import { nextInfo, said } from "./view.js";
 import { autoStep, autoWait } from "./auto.js";
 
-export const S = { scenario: "usual", family: "tn", c: null, call: null, back: null, role: "SHO", tablet: null, flash: "", visits: 0, voice: false, canSpeak: false, auto: null };
+export const S = { scenario: "usual", family: "od", c: null, call: null, back: null, role: "SHO", tablet: null, flash: "", visits: 0, voice: false, canSpeak: false, auto: null };
 
 export function start(scenario = S.scenario, family = S.family) {
   Object.assign(S, { scenario, family, c: openCase(CASES[family]), call: null, back: null, role: "SHO", tablet: null, flash: "", visits: 0, auto: null });

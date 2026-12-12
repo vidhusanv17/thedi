@@ -4,7 +4,7 @@ Thedi means "seeking" in Tamil. It is our entry for Code Relay 5.0 at IIT Bhuban
 
 **Try the working sample:** https://vidhusanv17.github.io/thedi/
 
-The failure path opens directly at https://vidhusanv17.github.io/thedi/?s=dispute, and the family in Odisha at https://vidhusanv17.github.io/thedi/?f=od. Add `auto=1` to either address and the whole case runs by itself.
+The sample opens on a family in Odisha, called in Odia. The failure path opens directly at https://vidhusanv17.github.io/thedi/?s=dispute, and the family in Tamil Nadu at https://vidhusanv17.github.io/thedi/?f=tn. Add `auto=1` to either address and the whole case runs by itself.
 
 ## The problem
 
@@ -21,7 +21,7 @@ An agent watches the accident records. If the vehicle is still not identified af
 You play the family and the three officers. One button moves the clock and the agent, the keypad answers the calls, and the officer desk signs. Or press **Run the whole case** and watch.
 
 - **Run the whole case.** Every step plays by itself, about one every 1.6 seconds, through the same actions as the buttons. The banner names who does each step in real life: the agent by itself, or a person (the family, an officer, the helper), played for you. In the failure path the run stops at the RDO's decision and goes on only after you decide. You can pause it and take over at any step.
-- **Two families.** Selvi lives in the district of the accident and is called in Tamil. Sasmita lives in Ganjam district, Odisha: her husband worked in Tamil Nadu, so the accident, the police station and the RDO are there, while the call is in Odia and the signature is taken at her nearest common service centre.
+- **Two families.** Sasmita lives in Ganjam district, Odisha: her husband worked in Tamil Nadu, so the accident, the police station and the RDO are there, while the call is in Odia and the signature is taken at her nearest common service centre. The sample opens on her. Selvi lives in the district of the accident and is called in Tamil.
 - **Six languages.** The first call opens with a keypad menu that starts in the language of the family's home State on record. Key * changes the language on any later call, and the call returns to the same question. Every SMS is in the language chosen at the time it was sent. The English line under each message is for the reader of this sample.
 
 - **Usual path.** From the accident record on day 0 to the money in the account and the closing call on day 61.
@@ -53,9 +53,9 @@ It is a static page with no dependencies and no build step.
     git clone https://github.com/vidhusanv17/thedi.git
     cd thedi
     python3 -m http.server 8000      # then open http://localhost:8000
-    node --test                      # 26 tests; we ran them on Node 24
+    node --test                      # 28 tests; we ran them on Node 24
 
-The address takes `?s=dispute` (failure path), `?f=od` (the family in Odisha), `?auto=1` (run by itself) and `?ms=800` (pace of the run in milliseconds per step).
+The address takes `?s=dispute` (failure path), `?f=tn` (the family in Tamil Nadu; without it the page opens on the family in Odisha), `?auto=1` (run by itself) and `?ms=800` (pace of the run in milliseconds per step).
 
 Opening `index.html` straight from the disk does not work, because browsers do not load JavaScript modules from a file path.
 
@@ -72,12 +72,13 @@ Opening `index.html` straight from the disk does not work, because browsers do n
 | `src/play.js` | The story: the action behind every button, with no page code |
 | `src/auto.js` | The automatic run: the next step, and when it must stop for a person |
 | `src/view.js`, `src/app.js`, `styles.css`, `index.html` | The page |
-| `tests/` | 26 tests: the rules, the languages and the automatic run |
+| `tests/` | 28 tests: the rules, the languages and the automatic run |
 
 ## Versions
 
 - `v1.0` (tag): the Tamil sample of 11 December 2026. `git checkout v1.0` brings it back.
 - 0.2.0: six languages, the second family, the automatic run.
+- 0.2.1: the page opens on the family in Odisha (the event is hosted by IIT Bhubaneswar).
 
 ## Sources for the figures
 

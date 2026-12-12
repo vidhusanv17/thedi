@@ -7,6 +7,16 @@ import { CASES } from "../src/data.js";
 
 function go() { let n = 0; while (S.auto.on && !S.auto.wait && n++ < 80) run("autostep"); }
 
+// Has to stay the first test of this file: it reads the state before any other test has chosen a family.
+test("the sample opens on the family in Odisha, and her first call starts in Odia", () => {
+  assert.equal(S.family, "od"); assert.equal(Object.keys(CASES)[0], "od");
+  assert.ok(bar(S).indexOf("Sasmita") < bar(S).indexOf("Selvi"));
+  start(); run("next"); run("sign", "NOTICE");
+  assert.equal(S.c.rec.family.id, "od"); assert.equal(S.call, "lang"); assert.equal(said(S).lines[0].lang, "or");
+  run("key", "2");
+  assert.equal(S.c.lang, "or"); assert.equal(S.c.langChosen, true); assert.match(said(S).lines[0].text, /[\u0B00-\u0B7F]/);
+});
+
 for (const f of ["tn", "od"]) test("automatic run, usual path, family " + f + ": from the accident record to the closing call", () => {
   start("usual", f); run("auto"); go();
   const c = S.c;
@@ -20,15 +30,15 @@ for (const f of ["tn", "od"]) test("automatic run, usual path, family " + f + ":
   assert.ok(view(S).length > 2000 && bar(S).includes("Run the whole case"));
 });
 
-test("automatic run, failure path: it stops at the RDO's decision and goes on only after it", () => {
-  start("dispute", "od"); run("auto"); go();
+for (const f of ["od", "tn"]) test("automatic run, failure path, family " + f + ": it stops at the RDO's decision and goes on only after it", () => {
+  start("dispute", f); run("auto"); go();
   const c = S.c;
   assert.equal(c.status, "DISPUTE"); assert.equal(S.auto.on, true); assert.equal(S.auto.done, false);
   assert.match(S.auto.wait, /only the RDO/);
   assert.equal(autoStep(S), null); assert.equal(c.account.verified, false);
   run("agentdecide");
   assert.match(S.flash, /Refused/); assert.equal(c.status, "DISPUTE"); assert.equal(S.auto.on, true);
-  S.role = "RDO"; run("decide", "sasmita");
+  S.role = "RDO"; run("decide", CASES[f].cast.claimant);
   assert.equal(c.status, "ACTIVE");
   let n = 0; while (S.auto.on && n++ < 80) run("autostep");
   assert.equal(c.stage, "CLOSED"); assert.equal(c.account.verified, true); assert.equal(S.auto.done, true);

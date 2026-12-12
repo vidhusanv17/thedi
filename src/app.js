@@ -37,11 +37,11 @@ document.addEventListener("click", e => {
   if (b && !b.disabled) go(b.dataset.act, b.dataset.arg);
 });
 
-// ?s=dispute opens the failure path, ?f=od the family in Odisha, ?auto=1 starts the automatic run, ?ms=800 sets its pace.
+// ?s=dispute opens the failure path, ?f=tn the family in Tamil Nadu (the page opens on the family in Odisha), ?auto=1 starts the automatic run, ?ms=800 sets its pace.
 const q = new URLSearchParams(location.search);
 
 // The automatic run: one step every 1.6 seconds unless ?ms says otherwise. While it waits for a person, the page is left alone.
 setInterval(() => { if (S.auto && S.auto.on && (autoStep(S) || !S.auto.wait)) go("autostep"); }, Math.max(100, Number(q.get("ms")) || 1600));
-start(q.get("s") === "dispute" ? "dispute" : "usual", q.get("f") === "od" ? "od" : "tn");
+start(q.get("s") === "dispute" ? "dispute" : "usual", q.get("f") === "tn" ? "tn" : "od");
 if (q.get("auto")) run("auto");
 render();
