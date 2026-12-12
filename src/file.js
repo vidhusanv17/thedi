@@ -1,5 +1,5 @@
 // The rest of the case: the file built from records, the helper's offline items, payment, and the paths that stop a case.
-import { log, need, task, closeTask, LIMIT, eligibility, claimant, rupees } from "./engine.js";
+import { log, need, task, closeTask, LIMIT, eligibility, claimant, rupees, notify, langName } from "./engine.js";
 import { nameMatch, THRESHOLD } from "./names.js";
 
 const pct = x => Math.round(x * 100) + "%";
@@ -51,6 +51,9 @@ export function buildFile(c) {
     c.account.match = m; c.account.verified = m >= THRESHOLD;
     rows.push({ field: "Bank account, name match " + pct(m), value: "xx" + c.account.last4 + ", " + c.account.holder + " (Aadhaar: " + who.idName + ")", source: "Rs 1 test credit", ok: c.account.verified });
   }
+  // One line in the record for each fetch, so it is plain what the agent did by itself.
+  for (const x of rows) if (!x.blocked && !(c.file && x.source !== "Rs 1 test credit"))
+    log(c, "Agent", x.source === "Rs 1 test credit" ? "Checked the bank account with a Rs 1 test credit" : "Pulled the record from " + x.source, x.field + ": " + x.value + ".");
   c.file = { rows, amount: e.amount, formI: "filled from the records above", formIV: "undertaking, not yet signed" };
   const bad = rows.filter(x => !x.ok && !x.blocked);
   for (const x of bad) task(c, { kind: "REVIEW", for: "RDO", flag: "red", text: "Records disagree: " + x.field + ". A person reviews both extracts." });
@@ -68,10 +71,10 @@ export function applyOffline(c, item) {
   if (c.seen[item.id]) { log(c, "Helper app", "Repeat ignored", "Item " + item.id + " had already arrived; nothing changed."); return "duplicate"; }
   need(c.stage === "FILE_READY" && c.status === "ACTIVE", "There is nothing to sign at this stage.");
   c.seen[item.id] = true; c.stage = "SIGNED";
-  c.file.formIV = "signed by " + item.how + ", read aloud by " + item.by;
+  c.file.formIV = "signed by " + item.how + ", read aloud in " + langName(c) + " by " + item.by;
   closeTask(c, "RETURNED");
   task(c, { kind: "FORM_II", for: "RDO", text: "Complete file: decide the rightful claimant and sign Form II", due: c.marks.far + LIMIT.enquiry });
-  c.sms.push({ to: "family", key: "rdo", day: c.day });
+  notify(c, "rdo");
   log(c, "Helper app", "Signature synced", "Item " + item.id + ", taken offline on day " + item.day + " by " + item.by + " (" + item.how + "). Confirmed by the server.");
   return "applied";
 }
@@ -91,7 +94,7 @@ export function pay(c, actor) {
   need(c.stage === "SANCTIONED" && c.status === "ACTIVE", "The claim is not sanctioned.");
   need(c.account && c.account.verified, "There is no verified bank account.");
   c.stage = "PAID"; c.marks.paid = c.day;
-  c.sms.push({ to: "family", key: "credited", day: c.day });
+  notify(c, "credited");
   log(c, actor, "Paid", rupees(c.file.amount) + " to the account ending " + c.account.last4 + ".");
   return c;
 }
@@ -119,7 +122,7 @@ export function vehicleIdentified(c, regNo) {
     task(c, { kind: "MACT_SHO", for: "SHO", text: "Vehicle identified (" + regNo + "): the hit-and-run claim is paused" });
     log(c, "Agent", "Paused: vehicle identified", "The claim now goes to the Motor Accident Claims Tribunal. File passed to the legal services authority.");
   }
-  c.sms.push({ to: "family", key: "mact", day: c.day });
+  notify(c, "mact");
   return c;
 }
 

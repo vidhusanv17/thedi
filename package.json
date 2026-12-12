@@ -1,9 +1,9 @@
 {
   "name": "thedi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Thedi: the hit-and-run claim that finds the family. Working sample.",
+  "description": "Thedi: the hit-and-run claim that finds the family, in six languages. Working sample.",
   "scripts": {
     "test": "node --test"
   },

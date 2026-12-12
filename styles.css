@@ -74,3 +74,17 @@ h3 { font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var
 .notice { border:1px solid var(--line); border-radius:8px; padding:10px; font-size:13px; background:#FFFDF9; margin-bottom:8px; }
 .foot { text-align:center; color:var(--grey); font-size:12px; padding:6px 20px 24px; }
 @media (max-width:1100px) { .cols { grid-template-columns:1fr; padding:12px; } .screen { height:auto; min-height:180px; max-height:320px; } }
+
+/* Version 2: six languages, two families, the automatic run */
+.own { font-family:"Noto Sans Tamil","Noto Sans Oriya","Noto Sans Devanagari","Noto Sans Telugu","Noto Sans Bengali","Nirmala UI","Latha","Kalinga","Mangal","Gautami","Vrinda",sans-serif; }
+.owner { margin:0 0 8px; font-size:13px; }
+.place { margin:-4px 0 10px; }
+.bar { align-items:center; gap:8px 14px; }
+.grp { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.grp > span { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+.bar button.run { background:#fff; color:var(--maroon); font-weight:700; border-color:#fff; }
+.auto { border:1px solid var(--ok); background:#E2F3EA; border-radius:8px; padding:9px 12px; margin-bottom:12px; font-size:13.5px; }
+.auto.paused { border-color:var(--crimson); background:var(--rose); }
+.autostep { margin:5px 0; font-weight:600; }
+.chip.agent { background:var(--ok); color:#fff; }
+.chip.human { background:var(--navy); color:#fff; }

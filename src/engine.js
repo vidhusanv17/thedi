@@ -5,12 +5,35 @@ export const AMOUNT = { death: 200000, grievous: 50000 };
 export const SIGNER = { NOTICE: "SHO", FORM_II: "RDO", FORM_III: "COLLECTOR" };
 export const LIMIT = { notice: 30, enquiry: 30, sanction: 15, payment: 15 };
 export const STAGES = ["RECORDED", "NOTICE_DUE", "CALLING", "CONSENTED", "FILE_READY", "SIGNED", "ENQUIRY_DONE", "SANCTIONED", "PAID", "CLOSED"];
+// The languages a family can pick on the keypad. The spoken and SMS text for each is in src/say/.
+export const LANGUAGES = [
+  { id: "ta", key: "1", name: "Tamil", own: "தமிழ்", bcp: "ta-IN" },
+  { id: "or", key: "2", name: "Odia", own: "ଓଡ଼ିଆ", bcp: "or-IN" },
+  { id: "hi", key: "3", name: "Hindi", own: "हिन्दी", bcp: "hi-IN" },
+  { id: "te", key: "4", name: "Telugu", own: "తెలుగు", bcp: "te-IN" },
+  { id: "bn", key: "5", name: "Bengali", own: "বাংলা", bcp: "bn-IN" },
+  { id: "en", key: "6", name: "English", own: "English", bcp: "en-IN" },
+];
+export const langName = c => LANGUAGES.find(l => l.id === c.lang).name;
 
 export function log(c, actor, action, detail = "") { c.audit.push({ day: c.day, actor, action, detail }); }
 export function need(ok, msg) { if (!ok) throw new Error(msg); }
 export function task(c, t, first = false) { const x = { open: true, day: c.day, ...t }; if (first) c.tasks.unshift(x); else c.tasks.push(x); return x; }
 export function closeTask(c, kind) { for (const t of c.tasks) if (t.kind === kind) t.open = false; }
 export const rupees = n => "Rs " + n.toLocaleString("en-IN");
+
+// An SMS to the family. It is sent in the language the family has chosen, and keeps that language.
+export function notify(c, key) { c.sms.push({ to: "family", key, day: c.day, lang: c.lang }); }
+
+// The family picks the language on the keypad. Every later call and SMS uses it, and it can be changed on any call.
+export function setLanguage(c, person, id) {
+  const l = LANGUAGES.find(x => x.id === id);
+  need(l, "Unknown language " + id);
+  const changed = c.langChosen && c.lang !== id;
+  c.lang = id; c.langChosen = true;
+  log(c, person.name, (changed ? "Changed" : "Chose") + " the language (pressed " + l.key + ")", l.name + ". Every later call and SMS is in " + l.name + ".");
+  return c;
+}
 
 export function eligibility(acc) {
   if (acc.vehicleTraced) return { eligible: false, reason: "The vehicle is identified, so the claim goes to the Motor Accident Claims Tribunal." };
@@ -21,7 +44,8 @@ export function eligibility(acc) {
 export function openCase(rec) {
   const c = { code: rec.code, rec: structuredClone(rec), stage: "RECORDED", status: "ACTIVE", day: 0,
     consent: { state: "none", by: null, items: [], ledger: [] }, claimants: [], rightful: null, account: null,
-    file: null, tasks: [], sms: [], audit: [], callData: [], seen: {}, marks: {} };
+    file: null, tasks: [], sms: [], audit: [], callData: [], seen: {}, marks: {},
+    lang: (rec.family && rec.family.lang) || "ta", langChosen: false };
   log(c, "Agent", "Case file opened", "From eDAR record " + rec.accident.edarId + ". Nobody is contacted yet.");
   return c;
 }
@@ -72,7 +96,7 @@ export function grantConsent(c, person, items) {
   need(c.stage === "CALLING" && c.status === "ACTIVE", "There is no call in progress.");
   c.consent = { state: "granted", by: person.id, items, ledger: [...c.consent.ledger, { day: c.day, event: "granted", by: person.id, items }] };
   c.stage = "CONSENTED";
-  c.sms.push({ to: "family", key: "code", day: c.day });
+  notify(c, "code");
   log(c, person.name, "Gave consent (pressed 1)", "For: " + items.join(", ") + ". SMS receipt sent with the case code.");
   return c;
 }
@@ -84,7 +108,7 @@ export function withdrawConsent(c, person) {
   c.callData = [];
   c.consent = { ...c.consent, state: "withdrawn", ledger: [...c.consent.ledger, { day: c.day, event: "withdrawn", by: person.id }] };
   c.status = "FROZEN";
-  c.sms.push({ to: "family", key: "frozen", day: c.day });
+  notify(c, "frozen");
   log(c, person.name, "Withdrew consent (pressed 9)", "File frozen. " + n + " call entries deleted. No further record is pulled.");
   return c;
 }
@@ -101,7 +125,7 @@ export function addClaimant(c, person) {
     task(c, { kind: "DISPUTE", for: "RDO", flag: "red", text: "Claimant dispute: " + names + " both claim", due }, true);
     task(c, { kind: "HEIR", for: "RDO", text: "Legal-heir certificate request, pre-filled for the Tahsildar" });
     c.sms.push({ to: "Investigating officer", day: c.day, en: "Case " + c.code + ": two claimants. Stopped before the bank step. The RDO decides by day " + due + "." });
-    c.sms.push({ to: "family", key: "dispute", day: c.day });
+    notify(c, "dispute");
     log(c, "Agent", "Stopped: claimant dispute", "Both statements kept; the agent does not rank claimants. Each caller is told the RDO decides by day " + due + ". Red flag at the top of the RDO's queue, and a line in the Monitoring Committee report.");
   }
   return c;
